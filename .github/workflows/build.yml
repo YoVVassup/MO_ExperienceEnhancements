@@ -21,6 +21,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check locale key parity
+        run: python scripts/check_locales.py
+
+      - name: Run Python tests
+        run: python -m unittest discover -s tests
+
       - name: Install 32-bit MinGW
         uses: msys2/setup-msys2@v2
         with:
