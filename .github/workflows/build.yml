@@ -24,6 +24,9 @@ jobs:
       - name: Check locale key parity
         run: python scripts/check_locales.py
 
+      - name: Check hook docs coverage
+        run: python scripts/check_hook_docs.py
+
       - name: Run Python tests
         run: python -m unittest discover -s tests
 
