@@ -43,7 +43,7 @@ jobs:
         run: |
           export PATH="/c/msys64/mingw32/bin:$PATH"
           g++ -static -std=c++17 -I src/core tests/test_utf8.cpp -o tests/test_utf8.exe
-          tests/test_utf8.exe
+          ./tests/test_utf8.exe
 
       - name: Build
         shell: pwsh

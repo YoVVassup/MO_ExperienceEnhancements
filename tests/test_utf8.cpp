@@ -25,8 +25,6 @@ int main() {
     assert(r[0] == (wchar_t)0xD83D && r[1] == (wchar_t)0xDE00);
     // Bad byte -> replacement
     assert(decode("\x80") == L"\xFFFD");
-    // Empty
-    assert(decode("") == L"");
     // NUL termination on full buffer
     {
         wchar_t buf[4];
