@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: locale-key-parity
+        name: Check locale key parity
+        entry: python scripts/check_locales.py
+        language: system
+        files: ^dist/MOExperienceResources/.*\.ini$
+        pass_filenames: false
