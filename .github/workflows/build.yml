@@ -55,6 +55,8 @@ jobs:
           export PATH="/c/msys64/mingw32/bin:$PATH"
           g++ -static -std=c++17 -I src/core tests/test_utf8.cpp -o tests/test_utf8.exe
           ./tests/test_utf8.exe
+          g++ -static -std=c++17 -I src/core tests/test_appendcstr.cpp -o tests/test_appendcstr.exe
+          ./tests/test_appendcstr.exe
 
       - name: Build
         shell: pwsh

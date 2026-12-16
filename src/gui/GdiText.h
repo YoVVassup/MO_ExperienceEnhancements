@@ -5,6 +5,7 @@
 
 #include <windows.h>
 #include "EngineAddr.h"
+#include "../core/AppendCStr.h"
 
 #define MAX_PATH_LEN 260
 #define LOG_LINE_MAX 1024
@@ -20,7 +21,7 @@ typedef struct { unsigned char R, G, B; } ColorStruct;
  *   AppendCStr/Ch/Int(dst,pos) 返回**新的绝对位置**        → pos =  AppendCStr(...) */
 unsigned UtoA(unsigned v, char* p);
 unsigned HtoA(unsigned v, char* p);
-unsigned AppendCStr(char* dst, unsigned pos, const char* src, unsigned cap);
+/* AppendCStr: see src/core/AppendCStr.h (inline, no engine deps). */
 unsigned AppendCh(char* dst, unsigned pos, char c, unsigned cap);
 unsigned AppendInt(char* dst, unsigned pos, unsigned cap, int v);
 int IsPlausiblePtr(const void* p);
