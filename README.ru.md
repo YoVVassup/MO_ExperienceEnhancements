@@ -2,10 +2,7 @@
 
 # Mental Omega Experience Enhancements
 
-![C++](https://img.shields.io/badge/C%2B%2B-17-blue)
-![Platform](https://img.shields.io/badge/platform-Windows%2032--bit-lightgrey)
-![Game](https://img.shields.io/badge/Mental%20Omega-3.3.6-orange)
-![Build](https://img.shields.io/badge/build-MSYS2%20MinGW-green)
+![C++](https://img.shields.io/badge/C%2B%2B-17-blue) ![Platform](https://img.shields.io/badge/platform-Windows%2032--bit-lightgrey) ![Game](https://img.shields.io/badge/Mental%20Omega-3.3.6-orange) ![Build](https://img.shields.io/badge/build-MSYS2%20MinGW-green)
 
 [Этот проект](https://github.com/MagicShiba/MO_ExperienceEnhancements) улучшает игровой опыт [Mental Omega](http://mentalomega.com/) и исправляет ошибки игры.  
 Добавляя новые функции и упрощая управление, он при этом не ломает сетевую игру.  

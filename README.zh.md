@@ -2,10 +2,7 @@
 
 # 心灵终结体验优化拓展
 
-![C++](https://img.shields.io/badge/C%2B%2B-17-blue)
-![Platform](https://img.shields.io/badge/platform-Windows%2032--bit-lightgrey)
-![Game](https://img.shields.io/badge/Mental%20Omega-3.3.6-orange)
-![Build](https://img.shields.io/badge/build-MSYS2%20MinGW-green)
+![C++](https://img.shields.io/badge/C%2B%2B-17-blue) ![Platform](https://img.shields.io/badge/platform-Windows%2032--bit-lightgrey) ![Game](https://img.shields.io/badge/Mental%20Omega-3.3.6-orange) ![Build](https://img.shields.io/badge/build-MSYS2%20MinGW-green)
 [本项目](https://github.com/MagicShiba/MO_ExperienceEnhancements)旨在提高《[心灵终结](http://mentalomega.com/)》的游戏体验，修复游戏bug。  
 在为游戏添加更多新的功能、减少操作复杂性的同时，坚持做到不影响联机功能。  
 不涉及任何游戏内ini修改。  
