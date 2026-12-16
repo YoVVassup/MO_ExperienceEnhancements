@@ -1,9 +1,14 @@
 repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
   - repo: local
     hooks:
       - id: locale-key-parity
         name: Check locale key parity
         entry: python scripts/check_locales.py
         language: system
-        files: ^dist/MOExperienceResources/.*\.ini$
+        files: ^dist/MOExperienceResources/.*\\.ini$
         pass_filenames: false
