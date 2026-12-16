@@ -1876,22 +1876,12 @@ static void MOE_HealthCheck(void)
     unsigned mb[MOE_MODMAX], ms[MOE_MODMAX];
     char mn[MOE_MODMAX][MOE_MODNAME];
     int n = MOE_Modules(mb, ms, mn);
-    char hbuf[4096]; unsigned hp = 0, i;
+    char hbuf[128]; unsigned hp = 0;
+    char nb[8];
     hp = AppendCStr(hbuf, hp, "health-check: modules=", sizeof(hbuf));
-    {
-        char nb[8];
-        UtoA((unsigned)n, nb);
-        hp = AppendCStr(hbuf, hp, nb, sizeof(hbuf));
-    }
-    hp = AppendCStr(hbuf, hp, ": ", sizeof(hbuf));
-    for (i = 0; i < (unsigned)n; i++)
-    {
-        if (i) hp = AppendCStr(hbuf, hp, ", ", sizeof(hbuf));
-        hp = AppendCStr(hbuf, hp, mn[i], sizeof(hbuf));
-    }
-    LogLine(hbuf);
-    hp = 0;
-    hp = AppendCStr(hbuf, hp, "health-check: hooks=70 (see docs/HookAddresses.md)", sizeof(hbuf));
+    UtoA((unsigned)n, nb);
+    hp = AppendCStr(hbuf, hp, nb, sizeof(hbuf));
+    hp = AppendCStr(hbuf, hp, ", hooks=70 (see docs/HookAddresses.md)", sizeof(hbuf));
     LogLine(hbuf);
 }
 
