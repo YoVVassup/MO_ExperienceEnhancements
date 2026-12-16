@@ -318,6 +318,8 @@ int MOE_PhaseHist(int back, unsigned* id, unsigned* at)
     return 1;
 }
 
+static void MOE_HealthCheck(void);
+
 void MOE_EnsureInit(void)
 {
     char buf[128], b1[16];
@@ -335,6 +337,7 @@ void MOE_EnsureInit(void)
     UtoA((unsigned)GetCurrentProcessId(), b1);
     p = AppendCStr(buf, p, b1, sizeof(buf));
     LogLine(buf);
+    MOE_HealthCheck();
     /* 各模块首次载入 (各自打自己的 ini 节, 幂等) */
     VecText_EnsureInit();
     MsgText_EnsureInit();
@@ -1866,6 +1869,30 @@ static int MOE_Modules(unsigned* bas, unsigned* szs, char (*nm)[MOE_MODNAME])
         cur = *(const unsigned*)(size_t)cur;    /* InLoadOrderLinks.Flink */
     }
     return n;
+}
+
+static void MOE_HealthCheck(void)
+{
+    unsigned mb[MOE_MODMAX], ms[MOE_MODMAX];
+    char mn[MOE_MODMAX][MOE_MODNAME];
+    int n = MOE_Modules(mb, ms, mn);
+    char hbuf[4096]; unsigned hp = 0, i;
+    hp = AppendCStr(hbuf, hp, "health-check: modules=", sizeof(hbuf));
+    {
+        char nb[8];
+        UtoA((unsigned)n, nb);
+        hp = AppendCStr(hbuf, hp, nb, sizeof(hbuf));
+    }
+    hp = AppendCStr(hbuf, hp, ": ", sizeof(hbuf));
+    for (i = 0; i < (unsigned)n; i++)
+    {
+        if (i) hp = AppendCStr(hbuf, hp, ", ", sizeof(hbuf));
+        hp = AppendCStr(hbuf, hp, mn[i], sizeof(hbuf));
+    }
+    LogLine(hbuf);
+    hp = 0;
+    hp = AppendCStr(hbuf, hp, "health-check: hooks=70 (see docs/HookAddresses.md)", sizeof(hbuf));
+    LogLine(hbuf);
 }
 
 static unsigned s_CrBase[MOE_MODMAX];
