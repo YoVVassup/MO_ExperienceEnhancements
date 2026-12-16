@@ -19,8 +19,7 @@ Rules:
    ignored by `.gitignore` and never committed). When it is missing on the machine, build scripts search
    `%MOE_MINGW%` → `tools/` → `../AutoLoadDev/tools`
    → `PATH` in that order, so switching machines or cloning the repo requires no script changes.
-   `references/` always uses
-   `../AutoLoadDev/references`.
+   `references/` always uses `../AutoLoadDev/references`.  
 3. The build chain and referenced header paths stay pure ASCII; source comments and documentation may
    be in Chinese.
    **`.bat` files must be pure ASCII + CRLF** (cmd.exe reads them with the OEM code page; Chinese turns

@@ -125,8 +125,7 @@
 Первый публичный релиз, опущено.
 
 
-## Ссылки для скачивания
-github:
+## Ссылки для скачивания github:  
 https://github.com/MagicShiba/MO_ExperienceEnhancements  
 
 Диск Baidu:

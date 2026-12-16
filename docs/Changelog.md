@@ -125,8 +125,7 @@ Fixes:
 First public release, omitted.
 
 
-## Download links
-github:
+## Download links github:  
 https://github.com/MagicShiba/MO_ExperienceEnhancements  
 
 Baidu Netdisk:

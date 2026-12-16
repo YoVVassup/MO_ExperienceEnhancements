@@ -34,8 +34,7 @@ Three pitfalls when reading the tables, all actually hit:
      `Name=Invulnerability` maps to table 10's "无敌"; table 09's "铁幕装置" is an MO-coined name
 
 **Current coverage**: superweapon names **103/135**;
-attached-building names **64/65** distinct buildings (109 attachment references in total, 108 of them
-named).
+attached-building names **64/65** distinct buildings (109 attachment references in total, 108 of them named).  
 
 **135** total, split into three groups (mutually exclusive, sum to 135):
 
@@ -48,8 +47,7 @@ named).
 **Status column**:
 - `**instant**` = takes effect on a single click, no map click needed (criteria in notes, "Appendix:
   instant-type superweapons")
-- `**sustained**` = the `UseChargeDrain=yes` "long-duration" kind, filtered out by default via
-  `DrainSupers=0`
+- `**sustained**` = the `UseChargeDrain=yes` "long-duration" kind, filtered out by default via `DrainSupers=0`  
 
 ## Priority / hiding syntax
 
@@ -174,8 +172,7 @@ that never lights up.
 ## Internal helper types (26) — not in the main table
 
 No `UIName` and not attached to any building — pure internal placeholder/trigger sections (for
-scripts, AI or story events). They never appear on the player's sidebar and **need no priority
-config**.
+scripts, AI or story events). They never appear on the player's sidebar and **need no priority config**.  
 
 | Section name (use this ID in config) | Name | Type | Status | Attached building |
 |---|---|---|---|---|
