@@ -5,7 +5,7 @@
 
 #include <windows.h>
 #include "EngineAddr.h"
-#include "../core/AppendCStr.h"
+#include "AppendCStr.h"
 
 #define MAX_PATH_LEN 260
 #define LOG_LINE_MAX 1024
