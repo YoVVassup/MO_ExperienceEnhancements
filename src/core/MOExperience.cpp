@@ -70,6 +70,9 @@
 static int g_InitDone = 0;
 static int g_MouseHookDone = 0;   /* 鼠标虚表钩装上置 1 (只 0->1) */
 
+/* 仅记录检测到的 gamemd 版本; 不做版本字符串拦截, 因为存在多个可运行版本
+ * (原版 / Steam / Origin), 版本号不可靠。真正的兼容性保护应做 stolen-byte 校验。 */
+
 /* 宿主守卫: 非游戏 exe 不装钩 (引擎地址在别进程是别的数据)。
  * 只按 basename 判别, 不校验 exeCRC —— 换壳/重打包变体 (经典 gamemd.exe 与
  * CnCNet 的 gamemd-spawn.exe) CRC 不同但引擎映像一致、功能相同, 名字判别足够
@@ -315,6 +318,8 @@ int MOE_PhaseHist(int back, unsigned* id, unsigned* at)
     return 1;
 }
 
+static void MOE_HealthCheck(void);
+
 void MOE_EnsureInit(void)
 {
     char buf[128], b1[16];
@@ -332,6 +337,7 @@ void MOE_EnsureInit(void)
     UtoA((unsigned)GetCurrentProcessId(), b1);
     p = AppendCStr(buf, p, b1, sizeof(buf));
     LogLine(buf);
+    MOE_HealthCheck();
     /* 各模块首次载入 (各自打自己的 ini 节, 幂等) */
     VecText_EnsureInit();
     MsgText_EnsureInit();
@@ -1865,6 +1871,20 @@ static int MOE_Modules(unsigned* bas, unsigned* szs, char (*nm)[MOE_MODNAME])
     return n;
 }
 
+static void MOE_HealthCheck(void)
+{
+    unsigned mb[MOE_MODMAX], ms[MOE_MODMAX];
+    char mn[MOE_MODMAX][MOE_MODNAME];
+    int n = MOE_Modules(mb, ms, mn);
+    char hbuf[128]; unsigned hp = 0;
+    char nb[8];
+    hp = AppendCStr(hbuf, hp, "health-check: modules=", sizeof(hbuf));
+    UtoA((unsigned)n, nb);
+    hp = AppendCStr(hbuf, hp, nb, sizeof(hbuf));
+    hp = AppendCStr(hbuf, hp, ", hooks=70 (see docs/HookAddresses.md)", sizeof(hbuf));
+    LogLine(hbuf);
+}
+
 static unsigned s_CrBase[MOE_MODMAX];
 static unsigned s_CrSize[MOE_MODMAX];
 static char     s_CrName[MOE_MODMAX][MOE_MODNAME];
@@ -2510,6 +2530,12 @@ extern "C" __declspec(dllexport) BOOL __stdcall DllMain(HINSTANCE h, DWORD reaso
         GtEnsureLog();
         MOE_LogHost();
         if (!MOE_HostIsGame()) return TRUE;
+        if (!g_IniPath[0]) BuildPaths();
+        if (GetPrivateProfileIntA("MOExperience", "Enable", 1, g_IniPath) == 0)
+        {
+            LogLine("moe: disabled by [MOExperience] Enable=0");
+            return TRUE;
+        }
         AddVectoredExceptionHandler(1, Moe_CrashFilter);
         MOE_EnsureInit();
         VecText_Install();

@@ -15,6 +15,7 @@
 #define LANG_LOCALE_WCAP    85
 #define LANG_DEFAULT_ZH     "zh-CN"
 #define LANG_DEFAULT_EN     "en-US"
+#define LANG_DEFAULT_RU     "ru-RU"
 #define LANG_VALUE_CAP      512
 
 static int  s_Ready = 0;
@@ -61,6 +62,14 @@ static int Lang_LocaleIsChinese(const char* s)
     if (!s) return 0;
     return (s[0] == 'z' || s[0] == 'Z') &&
            (s[1] == 'h' || s[1] == 'H') &&
+           (s[2] == 0 || s[2] == '-' || s[2] == '_');
+}
+
+static int Lang_LocaleIsRussian(const char* s)
+{
+    if (!s) return 0;
+    return (s[0] == 'r' || s[0] == 'R') &&
+           (s[1] == 'u' || s[1] == 'U') &&
            (s[2] == 0 || s[2] == '-' || s[2] == '_');
 }
 
@@ -122,6 +131,7 @@ static void Lang_SelectFile(void)
     s_Path[0] = 0;
     if (s_Mode == LANG_MODE_ZH) { Lang_TryLocale(LANG_DEFAULT_ZH); return; }
     if (s_Mode == LANG_MODE_EN) { Lang_TryLocale(LANG_DEFAULT_EN); return; }
+    if (s_Mode == LANG_MODE_RU) { Lang_TryLocale(LANG_DEFAULT_RU); return; }
     if (Lang_TryLocale(s_SystemLocale)) return;
     if (Lang_LocaleIsChinese(s_SystemLocale))
     {
@@ -147,8 +157,16 @@ int Lang_IsChinese(void)
 {
     Lang_EnsureInit();
     if (s_Mode == LANG_MODE_ZH) return 1;
-    if (s_Mode == LANG_MODE_EN) return 0;
+    if (s_Mode == LANG_MODE_EN || s_Mode == LANG_MODE_RU) return 0;
     return Lang_LocaleIsChinese(s_SystemLocale);
+}
+
+int Lang_IsRussian(void)
+{
+    Lang_EnsureInit();
+    if (s_Mode == LANG_MODE_RU) return 1;
+    if (s_Mode == LANG_MODE_ZH || s_Mode == LANG_MODE_EN) return 0;
+    return Lang_LocaleIsRussian(s_SystemLocale);
 }
 
 int Lang_GetMode(void)
@@ -159,7 +177,7 @@ int Lang_GetMode(void)
 
 void Lang_SetMode(int mode)
 {
-    if (mode < LANG_MODE_AUTO || mode > LANG_MODE_EN) mode = LANG_MODE_AUTO;
+    if (mode < LANG_MODE_AUTO || mode > LANG_MODE_RU) mode = LANG_MODE_AUTO;
     Lang_EnsureInit();
     if (mode == s_Mode) return;
     s_Mode = mode;
@@ -192,41 +210,7 @@ void Lang_GetA(const char* section, const char* key, const char* def,
     if (!buf[0]) Lang_CopyA(buf, cap, def);
 }
 
-wchar_t* Lang_Utf8ToWide(wchar_t* dst, wchar_t* end, const unsigned char* s)
-{
-    unsigned c, c2;
-    if (s[0] == 0xEF && s[1] == 0xBB && s[2] == 0xBF) s += 3;
-    while (*s)
-    {
-        if (*s < 0x80)                  c = *s++;
-        else if ((*s & 0xE0) == 0xC0)   { c = *s++ & 0x1Fu; c = (c << 6) | (*s++ & 0x3Fu); }
-        else if ((*s & 0xF0) == 0xE0)
-        {
-            c = *s++ & 0x0Fu;
-            c = (c << 6) | (*s++ & 0x3Fu);
-            c = (c << 6) | (*s++ & 0x3Fu);
-        }
-        else if ((*s & 0xF8) == 0xF0)
-        {
-            c  = *s++ & 0x07u;
-            c2 = *s++ & 0x3Fu;
-            c  = (c << 6) | c2;
-            c  = (c << 6) | (*s++ & 0x3Fu);
-            c2 = *s++ & 0x3Fu;
-            c  = (c << 6) | c2;
-            c -= 0x10000u;
-            if (dst + 1 < end) *dst++ = (wchar_t)(0xD800u + ((c >> 10) & 0x3FFu));
-            if (dst < end)    *dst++ = (wchar_t)(0xDC00u + (c & 0x3FFu));
-            continue;
-        }
-        else { s++; c = 0xFFFDu; }
-        if (dst >= end) break;
-        *dst++ = (wchar_t)c;
-    }
-    if (dst < end) *dst = 0;
-    else end[-1] = 0;
-    return dst;
-}
+/* Реализация перенесена в LangUtf8.h (inline, host-тестируемая). */
 
 int Lang_GetW(const char* section, const char* key, const wchar_t* def,
               wchar_t* buf, int cap)

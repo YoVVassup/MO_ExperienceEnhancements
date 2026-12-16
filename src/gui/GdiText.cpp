@@ -29,13 +29,6 @@ unsigned HtoA(unsigned v, char* p)
     return n;
 }
 
-unsigned AppendCStr(char* dst, unsigned pos, const char* src, unsigned cap)
-{
-    while (*src && pos < cap - 1) dst[pos++] = *src++;
-    dst[pos] = 0;
-    return pos;
-}
-
 unsigned AppendCh(char* dst, unsigned pos, char c, unsigned cap)
 {
     if (pos < cap - 1) { dst[pos++] = c; dst[pos] = 0; }

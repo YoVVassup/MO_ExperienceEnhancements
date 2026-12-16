@@ -1,3 +1,5 @@
+**语言: [English](SuperweaponList.md) | [Русский](SuperweaponList.ru.md) | 简体中文**
+
 # 超武清单 (MO / rulesmo.ini)
 
 数据源: `AutoLoadDev/ini/rulesmo.ini`

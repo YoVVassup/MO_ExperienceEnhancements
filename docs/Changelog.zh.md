@@ -1,3 +1,5 @@
+**语言: [English](Changelog.md) | [Русский](Changelog.ru.md) | 简体中文**
+
 ## 更新内容
 ## v1.0x 暂定 发布前记录
 新功能或改进：

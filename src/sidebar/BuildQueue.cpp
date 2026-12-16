@@ -457,7 +457,10 @@ static int BQ_ProduceInTransit(void* house)
 
 /* 复刻一次点击下单 (PRODUCE 事件手工进 OutList, 见文件头)。
  * OutList 满返回 0 (下帧重试), 否则返回 1。 */
-static int BQ_FireProduce(void* house, void* type)
+/* noinline: gcc 14 -O2 内联进 BuildQueue_Poll (需要帧指针) 后, 下面 asm 的
+ * bp clobber 会报 "bp cannot be used in 'asm' here" 编译错。保持独立函数
+ * (自身 -O2 无帧指针) 时原版 clobber 语义编译正常且运行时语义与原版一致。 */
+static int __attribute__((noinline)) BQ_FireProduce(void* house, void* type)
 {
     unsigned count;
     unsigned next;
@@ -1041,4 +1044,3 @@ void BQ_SetEnabled(int enable)
     LogLine(g_BQEnable ? "bqueue: enabled (menu)"
                        : "bqueue: disabled (menu)");
 }
-

@@ -1,0 +1,100 @@
+name: build
+
+# Guards the two things the local build cannot guard on its own:
+#   1. that the tree still compiles at all (it did not: a "bp cannot be used in
+#      'asm' here" error in BuildQueue.cpp only showed up on a modern GCC),
+#   2. that -Wall -Wextra stay silent (they are clean as of the audit).
+#
+# Toolchain: MSYS2 mingw32, i686-w64-mingw32. The DLL is 32-bit, so the
+# x86_64 toolchain shipped with the runner (and with CLion) will not link it.
+# The project deliberately gitignores its own copy of MinGW (see /tools in
+# .gitignore), which is why CI has to install one.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check locale key parity
+        run: python scripts/check_locales.py
+
+      - name: Check hook docs coverage
+        run: python scripts/check_hook_docs.py
+
+      - name: Run Python tests
+        run: python -m unittest discover -s tests
+
+      - name: Install 32-bit MinGW
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW32
+          update: false
+          install: >-
+            mingw-w64-i686-gcc
+
+      - name: Static analysis (cppcheck)
+        shell: bash
+        continue-on-error: true
+        run: |
+          export PATH="/c/msys64/mingw32/bin:$PATH"
+          if command -v cppcheck >/dev/null 2>&1; then
+            cppcheck --enable=warning,performance,portability --std=c++17 --quiet src 2>&1 | head -50
+          else
+            echo "cppcheck not available; skipping"
+          fi
+
+      - name: Build and run host unit tests
+        shell: bash
+        run: |
+          export PATH="/c/msys64/mingw32/bin:$PATH"
+          g++ -static -std=c++17 -I src/core tests/test_utf8.cpp -o tests/test_utf8.exe
+          ./tests/test_utf8.exe
+          g++ -static -std=c++17 -I src/core tests/test_appendcstr.cpp -o tests/test_appendcstr.exe
+          ./tests/test_appendcstr.exe
+
+      - name: Build
+        shell: pwsh
+        run: |
+          $g = Get-ChildItem -Path $env:RUNNER_TEMP -Recurse -Filter g++.exe -Depth 4 -ErrorAction SilentlyContinue |
+               Where-Object { $_.FullName -match 'mingw32' } | Select-Object -First 1
+          if (-not $g) { throw 'i686 g++ not found after toolchain setup' }
+          $env:MOE_MINGW = Split-Path $g.FullName
+          Write-Host "MOE_MINGW=$env:MOE_MINGW"
+          & "$env:MOE_MINGW\g++.exe" --version | Select-Object -First 1
+
+          $out = (cmd /c "build-fast.bat" 2>&1) -join "`n"
+          Write-Host $out
+
+          if ($LASTEXITCODE -ne 0) { throw "build failed with exit code $LASTEXITCODE" }
+          if ($out -match 'warning:') { throw 'compiler warnings present - -Wextra is supposed to be silent' }
+          if (-not (Test-Path 'dist\MOExperience.dll')) { throw 'dist\MOExperience.dll was not produced' }
+
+          $dll = Get-Item 'dist\MOExperience.dll'
+          Write-Host ("built {0} ({1:N0} bytes)" -f $dll.Name, $dll.Length)
+
+      - name: Package release
+        shell: bash
+        run: |
+          export PATH="/c/msys64/mingw32/bin:$PATH"
+          python scripts/gen_sbom.py
+          python scripts/package_release.py
+
+      - name: Upload DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: MOExperience
+          path: dist/MOExperience.dll
+          if-no-files-found: error
+
+      - name: Upload release package
+        uses: actions/upload-artifact@v4
+        with:
+          name: MOExperience-release
+          path: dist/MOExperience-release.zip
+          if-no-files-found: error

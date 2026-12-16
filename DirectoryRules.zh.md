@@ -1,3 +1,5 @@
+**语言: [English](DirectoryRules.md) | [Русский](DirectoryRules.ru.md) | 简体中文**
+
 # 目录规范
 写给agent的本地规范。
 
