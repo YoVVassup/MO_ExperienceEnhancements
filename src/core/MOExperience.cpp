@@ -6,7 +6,6 @@
  */
 
 #include <windows.h>
-#include <winver.h>
 #include "EngineAddr.h"
 #include "GdiText.h"
 #include "Icon.h"
@@ -113,81 +112,6 @@ static int MOE_HostIsGame(void)
         if (k == kWant[w].len) { g_HostOk = 1; return 1; }
     }
     return 0;
-}
-
-/* 读取宿主 exe 的 FileVersion 字符串 (写入 buf, 失败写 "unknown")。 */
-static void MOE_GetGameVersion(char* buf, int cap)
-{
-    char path[260];
-    DWORD sz, n;
-    void* data;
-    if (cap <= 0) return;
-    buf[0] = 0;
-    n = GetModuleFileNameA(NULL, path, (DWORD)sizeof(path));
-    if (n == 0 || n >= (DWORD)sizeof(path)) { AppendCStr(buf, 0, "unknown", cap); return; }
-    path[n] = 0;
-    sz = GetFileVersionInfoSizeA(path, NULL);
-    if (sz == 0) { AppendCStr(buf, 0, "unknown", cap); return; }
-    data = HeapAlloc(GetProcessHeap(), 0, sz);
-    if (!data) { AppendCStr(buf, 0, "unknown", cap); return; }
-    if (GetFileVersionInfoA(path, 0, sz, data))
-    {
-        VS_FIXEDFILEINFO* ffi = NULL;
-        UINT len = 0;
-        if (VerQueryValueA(data, "\\", (void**)&ffi, &len) && ffi)
-        {
-            unsigned maj = (ffi->dwFileVersionMS >> 16) & 0xFFFFu;
-            unsigned min = (ffi->dwFileVersionMS) & 0xFFFFu;
-            unsigned bld = (ffi->dwFileVersionLS >> 16) & 0xFFFFu;
-            unsigned rev = (ffi->dwFileVersionLS) & 0xFFFFu;
-            char t[16];
-            unsigned p = 0;
-            /* 简单整数转字符串 */
-            /* maj */
-            {
-                char tmp[8]; int ti = 0, i;
-                unsigned v = maj;
-                if (v == 0) tmp[ti++] = '0';
-                while (v) { tmp[ti++] = (char)('0' + (v % 10)); v /= 10; }
-                for (i = ti - 1; i >= 0; i--) buf[p++] = tmp[i];
-                buf[p] = 0;
-            }
-            p = AppendCh(buf, p, '.', cap);
-            /* min */
-            {
-                char tmp[8]; int ti = 0, i;
-                unsigned v = min;
-                if (v == 0) tmp[ti++] = '0';
-                while (v) { tmp[ti++] = (char)('0' + (v % 10)); v /= 10; }
-                for (i = ti - 1; i >= 0; i--) { if (p < (unsigned)cap - 1) buf[p++] = tmp[i]; }
-                buf[p] = 0;
-            }
-            p = AppendCh(buf, p, '.', cap);
-            /* build */
-            {
-                char tmp[8]; int ti = 0, i;
-                unsigned v = bld;
-                if (v == 0) tmp[ti++] = '0';
-                while (v) { tmp[ti++] = (char)('0' + (v % 10)); v /= 10; }
-                for (i = ti - 1; i >= 0; i--) { if (p < (unsigned)cap - 1) buf[p++] = tmp[i]; }
-                buf[p] = 0;
-            }
-            p = AppendCh(buf, p, '.', cap);
-            /* rev */
-            {
-                char tmp[8]; int ti = 0, i;
-                unsigned v = rev;
-                if (v == 0) tmp[ti++] = '0';
-                while (v) { tmp[ti++] = (char)('0' + (v % 10)); v /= 10; }
-                for (i = ti - 1; i >= 0; i--) { if (p < (unsigned)cap - 1) buf[p++] = tmp[i]; }
-                buf[p] = 0;
-            }
-            (void)t;
-        }
-        else AppendCStr(buf, 0, "unknown", cap);
-    }
-    else AppendCStr(buf, 0, "unknown", cap);
-    HeapFree(GetProcessHeap(), 0, data);
 }
 
 /* host 一行 (start 之前打, 双进程各留一行, 下次直接按 pid 区分):
@@ -2589,17 +2513,6 @@ extern "C" __declspec(dllexport) BOOL __stdcall DllMain(HINSTANCE h, DWORD reaso
         GtEnsureLog();
         MOE_LogHost();
         if (!MOE_HostIsGame()) return TRUE;
-        {
-            char ver[64];
-            MOE_GetGameVersion(ver, sizeof(ver));
-            /* log version */
-            {
-                char m[128]; unsigned p = 0;
-                p = AppendCStr(m, p, "moe: gamemd version=", sizeof(m));
-                p = AppendCStr(m, p, ver, sizeof(m));
-                LogLine(m);
-            }
-        }
         AddVectoredExceptionHandler(1, Moe_CrashFilter);
         MOE_EnsureInit();
         VecText_Install();
