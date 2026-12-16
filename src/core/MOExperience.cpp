@@ -2077,7 +2077,7 @@ static LONG CALLBACK Moe_CrashFilter(EXCEPTION_POINTERS* ep)
         DWORD n = GetModuleFileNameA(NULL, path, (DWORD)sizeof(path));
         unsigned p = 0, i;
         HANDLE hf;
-        if (n && n < (DWORD)sizeof(path))
+        if (r->ExceptionCode != EXCEPTION_STACK_OVERFLOW && n && n < (DWORD)sizeof(path))
         {
             path[n] = 0;
             i = n;
@@ -2098,7 +2098,7 @@ static LONG CALLBACK Moe_CrashFilter(EXCEPTION_POINTERS* ep)
                 mei.ExceptionPointers = ep;
                 mei.ClientPointers = FALSE;
                 if (MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), hf,
-                                     (MINIDUMP_TYPE)(MiniDumpWithIndirectlyReferencedMemory | MiniDumpScanMemory),
+                                     MiniDumpNormal,
                                      &mei, NULL, NULL))
                 {
                     /* 记录 dump 路径到日志。 */
