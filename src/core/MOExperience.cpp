@@ -2513,6 +2513,12 @@ extern "C" __declspec(dllexport) BOOL __stdcall DllMain(HINSTANCE h, DWORD reaso
         GtEnsureLog();
         MOE_LogHost();
         if (!MOE_HostIsGame()) return TRUE;
+        if (!g_IniPath[0]) BuildPaths();
+        if (GetPrivateProfileIntA("MOExperience", "Enable", 1, g_IniPath) == 0)
+        {
+            LogLine("moe: disabled by [MOExperience] Enable=0");
+            return TRUE;
+        }
         AddVectoredExceptionHandler(1, Moe_CrashFilter);
         MOE_EnsureInit();
         VecText_Install();
