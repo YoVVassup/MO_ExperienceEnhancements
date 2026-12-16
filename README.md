@@ -2,6 +2,11 @@
 
 # Mental Omega Experience Enhancements
 
+![C++](https://img.shields.io/badge/C%2B%2B-17-blue)
+![Platform](https://img.shields.io/badge/platform-Windows%2032--bit-lightgrey)
+![Game](https://img.shields.io/badge/Mental%20Omega-3.3.6-orange)
+![Build](https://img.shields.io/badge/build-MSYS2%20MinGW-green)
+
 [This project](https://github.com/MagicShiba/MO_ExperienceEnhancements) aims to improve the game experience of [Mental Omega](http://mentalomega.com/) and fix game bugs.  
 While adding new features and reducing operational complexity, it always keeps multiplayer functionality intact.  
 It does not modify any in-game `.ini` files.  
