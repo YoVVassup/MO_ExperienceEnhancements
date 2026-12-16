@@ -6,7 +6,6 @@
  */
 
 #include <windows.h>
-#include <dbghelp.h>
 #include "EngineAddr.h"
 #include "GdiText.h"
 #include "Icon.h"
@@ -2071,46 +2070,6 @@ static LONG CALLBACK Moe_CrashFilter(EXCEPTION_POINTERS* ep)
     GtEnsureLog();
     /* 模块表先建好: 栈回溯、虚表归属、EIP 归属都查这张表。 */
     s_CrN = MOE_Modules(s_CrBase, s_CrSize, s_CrName);
-    /* 写 minidump (含模块列表) 到游戏目录, 便于事后分析。 */
-    {
-        char path[260], dmp[280];
-        DWORD n = GetModuleFileNameA(NULL, path, (DWORD)sizeof(path));
-        unsigned p = 0, i;
-        HANDLE hf;
-        if (r->ExceptionCode != EXCEPTION_STACK_OVERFLOW && n && n < (DWORD)sizeof(path))
-        {
-            path[n] = 0;
-            i = n;
-            while (i > 0 && path[i-1] != '\\' && path[i-1] != '/') i--;
-            path[i] = 0;   /* keep directory */
-            p = AppendCStr(dmp, 0, path, sizeof(dmp));
-            p = AppendCStr(dmp, p, "MOExperience_", sizeof(dmp));
-            {
-                char b[16]; UtoA((unsigned)GetCurrentProcessId(), b);
-                p = AppendCStr(dmp, p, b, sizeof(dmp));
-            }
-            p = AppendCStr(dmp, p, ".dmp", sizeof(dmp));
-            hf = CreateFileA(dmp, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-            if (hf != INVALID_HANDLE_VALUE)
-            {
-                MINIDUMP_EXCEPTION_INFORMATION mei;
-                mei.ThreadId = GetCurrentThreadId();
-                mei.ExceptionPointers = ep;
-                mei.ClientPointers = FALSE;
-                if (MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), hf,
-                                     MiniDumpNormal,
-                                     &mei, NULL, NULL))
-                {
-                    /* 记录 dump 路径到日志。 */
-                    char m[320]; unsigned q = 0;
-                    q = AppendCStr(m, q, "moe: minidump written: ", sizeof(m));
-                    q = AppendCStr(m, q, dmp, sizeof(m));
-                    LogLine(m);
-                }
-                CloseHandle(hf);
-            }
-        }
-    }
     code = (const unsigned char*)r->ExceptionAddress;
     if (g_Log)
     {
