@@ -2,4 +2,3 @@
 #pragma once
 
 #define MOE_VERSION "1.05.812"
-

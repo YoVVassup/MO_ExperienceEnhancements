@@ -1044,4 +1044,3 @@ void BQ_SetEnabled(int enable)
     LogLine(g_BQEnable ? "bqueue: enabled (menu)"
                        : "bqueue: disabled (menu)");
 }
-
