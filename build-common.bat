@@ -60,7 +60,7 @@ rem s_TextNum, Weather g_Layer, SWSBar s_Tip, PowerDisplay g_PwrCache).
 rem Writing those zeros out by hand buys nothing and risks a field-order
 rem mistake that the compiler cannot see. -Wcast-function-type and
 rem -Wunused-parameter are NOT disabled - they are fixed in the sources.
-set "CXXFLAGS=-O2 -Wall -Wextra -Wno-missing-field-initializers -fno-exceptions -fno-rtti -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-builtin-memset -fno-builtin-memcpy -fno-builtin-memmove -fno-builtin-strlen -fno-builtin-strcmp -fno-builtin-sin -fno-builtin-cos %SRCINC% -c"
+set "CXXFLAGS=-O2 -Wall -Wextra -Wno-missing-field-initializers -fno-exceptions -fno-rtti -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-builtin-memset -fno-builtin-memcpy -fno-builtin-memmove -fno-builtin-strlen -fno-builtin-strcmp -fno-builtin-sin -fno-builtin-cos -frandom-seed=MOExperience %SRCINC% -c"
 
 if not exist obj mkdir obj
 

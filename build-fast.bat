@@ -65,4 +65,6 @@ if errorlevel 1 (
 rem Hooks are embedded in .syhks00 now (no .inj needed, like AutoLoadDev).
 rem A stale game-dir .inj would declare every hook twice, so remove it.
 if exist ..\MOExperience.dll.inj del ..\MOExperience.dll.inj >nul
+python "%~dp0scripts\gen_sbom.py" 2>nul || echo [sbom] skipped
+
 echo [build] ok
