@@ -36,7 +36,14 @@ jobs:
           msystem: MINGW32
           update: false
           install: >-
-            mingw-w64-i686-gcc
+            mingw-w64-i686-gcc mingw-w64-i686-cppcheck
+
+      - name: Static analysis (cppcheck)
+        shell: bash
+        continue-on-error: true
+        run: |
+          export PATH="/c/msys64/mingw32/bin:$PATH"
+          cppcheck --enable=warning,performance,portability --std=c++17 --quiet src 2>&1 | head -50
 
       - name: Build and run host unit tests
         shell: bash
