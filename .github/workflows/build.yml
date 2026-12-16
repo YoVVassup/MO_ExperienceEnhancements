@@ -72,9 +72,20 @@ jobs:
           $dll = Get-Item 'dist\MOExperience.dll'
           Write-Host ("built {0} ({1:N0} bytes)" -f $dll.Name, $dll.Length)
 
+      - name: Package release
+        shell: bash
+        run: python scripts/package_release.py
+
       - name: Upload DLL
         uses: actions/upload-artifact@v4
         with:
           name: MOExperience
           path: dist/MOExperience.dll
+          if-no-files-found: error
+
+      - name: Upload release package
+        uses: actions/upload-artifact@v4
+        with:
+          name: MOExperience-release
+          path: dist/MOExperience-release.zip
           if-no-files-found: error
